@@ -1,0 +1,32 @@
+.grid {
+  display: grid;
+  gap: var(--space-32);
+}
+
+.main {
+  display: grid;
+  gap: var(--space-48);
+  min-width: 0;
+}
+
+.block {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.side {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: 7fr 4fr;
+    gap: var(--space-72);
+  }
+
+  .side {
+    position: sticky;
+    top: var(--space-24);
+    align-self: start;
+  }
+}

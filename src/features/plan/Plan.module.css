@@ -1,0 +1,269 @@
+.masthead {
+  padding: var(--space-32) 0 var(--space-24);
+}
+
+.headline {
+  font-size: var(--text-30);
+  max-width: 28ch;
+}
+
+@media (min-width: 768px) {
+  .headline {
+    font-size: var(--text-44);
+  }
+}
+
+.summary {
+  font-size: var(--text-18);
+  max-width: 62ch;
+}
+
+.aqiNow {
+  font-size: var(--text-14);
+}
+
+.note {
+  font-size: var(--text-14);
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.dayNav {
+  display: flex;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+}
+
+.dayLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.dayLink[aria-current="page"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.notice {
+  padding: var(--space-12) var(--space-16);
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.severe {
+  padding: var(--space-12) var(--space-16);
+  border: 2px solid var(--ink);
+  font-weight: 600;
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-32);
+  padding-top: var(--space-32);
+}
+
+.mainCol {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 7fr 4fr;
+    gap: var(--space-72);
+  }
+
+  .numbers {
+    position: sticky;
+    top: var(--space-24);
+    align-self: start;
+  }
+}
+
+.top {
+  padding-bottom: var(--space-24);
+  border-bottom: 1px solid var(--rule);
+}
+
+.topList {
+  margin: 0;
+  padding-left: var(--space-24);
+  font-family: var(--font-serif);
+  font-size: var(--text-18);
+}
+
+.topList li {
+  margin-bottom: var(--space-8);
+}
+
+.section {
+  padding-top: var(--space-32);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: var(--space-16);
+  padding: var(--space-16) 0;
+  border-top: 1px solid var(--rule);
+}
+
+@media (max-width: 480px) {
+  .item {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+}
+
+.time {
+  margin: 0;
+  font-size: var(--text-14);
+  color: var(--ink-muted);
+}
+
+.itemTitle {
+  font-size: var(--text-18);
+  margin-bottom: var(--space-4);
+}
+
+.impact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  font-weight: 600;
+}
+
+.meter {
+  display: inline-block;
+  width: 72px;
+  height: 8px;
+  background: var(--rule);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--aqi-good);
+}
+
+.estimate {
+  font-weight: 400;
+  color: var(--ink-muted);
+  font-size: var(--text-14);
+}
+
+.details summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.details p {
+  font-size: var(--text-14);
+  font-family: var(--font-mono);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-12) var(--space-8);
+  border-top: 1px solid var(--rule);
+}
+
+.table thead th {
+  border-top: 0;
+  border-bottom: 1px solid var(--ink);
+  font-size: var(--text-14);
+}
+
+.numbers dl {
+  margin: 0;
+  display: grid;
+  gap: var(--space-24);
+}
+
+.numbers dd {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.big {
+  font-size: var(--text-44);
+  line-height: 1;
+  font-weight: 600;
+}
+
+.error {
+  padding: var(--space-32) 0;
+}
+
+.retry {
+  min-height: var(--target);
+  padding: 0 var(--space-24);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.skeleton {
+  padding: var(--space-32) 0;
+}
+
+.skHeadline,
+.skTimeline,
+.skRow {
+  background: var(--rule);
+  border-radius: var(--radius);
+  margin-bottom: var(--space-16);
+}
+
+.skHeadline {
+  height: 3rem;
+  width: 70%;
+}
+
+.skTimeline {
+  height: 180px;
+}
+
+.skRow {
+  height: 4rem;
+}
+
+@media print {
+  .layout {
+    display: block;
+  }
+
+  .details {
+    display: none;
+  }
+}

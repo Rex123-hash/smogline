@@ -1,0 +1,41 @@
+.article {
+  max-width: 72ch;
+  padding-top: var(--space-32);
+}
+
+.article h1 {
+  font-size: var(--text-44);
+}
+
+.article h2 {
+  margin-top: var(--space-32);
+}
+
+.lede {
+  font-size: var(--text-18);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-16) 0;
+  font-size: var(--text-14);
+}
+
+.table caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: var(--space-8);
+}
+
+.table th,
+.table td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-8);
+  border-top: 1px solid var(--rule);
+}
+
+.table thead th {
+  border-bottom: 1px solid var(--ink);
+}

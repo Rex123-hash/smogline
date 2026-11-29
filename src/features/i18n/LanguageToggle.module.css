@@ -1,0 +1,13 @@
+.toggle {
+  min-height: var(--target);
+  min-width: var(--target);
+  padding: 0 var(--space-12);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--accent-soft);
+}

@@ -1,0 +1,47 @@
+.preview {
+  padding: var(--space-16) 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-serif);
+  font-size: var(--text-22);
+  line-height: 1.35;
+}
+
+.preview p {
+  margin: 0;
+}
+
+.skeleton {
+  height: 1.4em;
+  width: 80%;
+  background: var(--rule);
+  border-radius: var(--radius);
+}
+
+.dot {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: var(--space-8);
+  border-radius: 2px;
+  background: var(--aqi-unknown);
+}
+
+.dot[data-category="good"] {
+  background: var(--aqi-good);
+}
+.dot[data-category="satisfactory"] {
+  background: var(--aqi-satisfactory);
+}
+.dot[data-category="moderate"] {
+  background: var(--aqi-moderate);
+}
+.dot[data-category="poor"] {
+  background: var(--aqi-poor);
+}
+.dot[data-category="very_poor"] {
+  background: var(--aqi-very-poor);
+}
+.dot[data-category="severe"] {
+  background: var(--aqi-severe);
+}

@@ -1,0 +1,130 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgb(29 27 24 / 0.35);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.panel {
+  width: min(440px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  background: var(--surface);
+  padding: var(--space-24);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  box-shadow: -8px 0 24px rgb(29 27 24 / 0.18);
+  animation: slide 180ms ease-out;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .backdrop {
+    align-items: flex-end;
+  }
+
+  .panel {
+    height: 85%;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.head h2 {
+  margin: 0;
+}
+
+.close {
+  min-height: var(--target);
+  padding: 0 var(--space-16);
+  background: none;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.answers {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--space-16);
+}
+
+.turn {
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--rule);
+}
+
+.q {
+  font-weight: 600;
+}
+
+.checked {
+  font-size: var(--text-14);
+  color: var(--ink-muted);
+}
+
+.chips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  min-height: var(--target);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--accent);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.form textarea {
+  width: 100%;
+  padding: var(--space-8);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+
+.formRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.send {
+  min-height: var(--target);
+  padding: 0 var(--space-24);
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 0;
+  border-radius: var(--radius);
+  font-weight: 600;
+  cursor: pointer;
+}
