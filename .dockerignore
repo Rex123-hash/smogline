@@ -16,3 +16,4 @@ docs
 .env*
 vitest.config.mts
 playwright*.config.ts
+assets
