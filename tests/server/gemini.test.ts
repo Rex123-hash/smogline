@@ -189,3 +189,11 @@ describe("plan prompt wording", () => {
     expect(input).toMatch(/"(Very Poor|Severe|Poor|Moderate|Satisfactory|Good)"/);
   });
 });
+
+describe("plan prompt in Hindi", () => {
+  it("gives Gemini Hindi category words for a Hindi plan, so the headline stays in Hindi", () => {
+    const input = planPromptInput(plan, "Rohini", { ...DEFAULT_PROFILE, language: "hi" });
+    expect(input.aqiNowCategory).toBe("गंभीर");
+    expect(input.cleanestWindow?.category).toMatch(/^(गंभीर|बहुत ख़राब|ख़राब|मध्यम|संतोषजनक|अच्छी)$/);
+  });
+});
