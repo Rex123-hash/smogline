@@ -107,7 +107,7 @@ export function AskDrawer({ context, onClose }: { context: AskRequest["context"]
           />
           <div className={styles.formRow}>
             <span id={`${id}-count`} className="mono muted">{`${question.length}/${MAX_CHARS}`}</span>
-            <button type="submit" className={styles.send} disabled={status === "busy"}>
+            <button type="submit" className={styles.send} aria-disabled={status === "busy"}>
               {t("askSend")}
             </button>
           </div>
