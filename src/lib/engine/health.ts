@@ -14,7 +14,8 @@ export function sensitiveWho(ctx: EngineContext): string {
     s.pregnancy ? "anyone pregnant" : null,
     ctx.profile.members.elderly > 0 ? "the elders" : null,
   ].filter((p): p is string => p !== null);
-  return parts.join(", ") || "everyone";
+  if (parts.length <= 1) return parts[0] ?? "everyone";
+  return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1] ?? ""}`;
 }
 
 /** Severe-day protocol: everyone in, windows shut, N95 for any trip out. */
