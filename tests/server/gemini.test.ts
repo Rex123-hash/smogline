@@ -33,7 +33,12 @@ describe("number guard", () => {
     const allowed = allowedNumbers({ pm: 310 });
     expect(usesOnlyKnownNumbers("About 310 at 2 pm", allowed)).toBe(true);
     expect(usesOnlyKnownNumbers("About 999 at 2 pm", allowed)).toBe(false);
-    expect(usesOnlyKnownNumbers("लगभग ३१०", allowed)).toBe(false);
+    expect(usesOnlyKnownNumbers("लगभग ३१०", allowed)).toBe(true);
+    expect(usesOnlyKnownNumbers("लगभग ९९९", allowed)).toBe(false);
+    const rounded = allowedNumbers({ co2: 16.84 });
+    expect(usesOnlyKnownNumbers("about 17 kg, or 16.8 kg", rounded)).toBe(true);
+    expect(usesOnlyKnownNumbers("about 99 kg", rounded)).toBe(false);
+    expect(usesOnlyKnownNumbers("air it for 45 minutes", allowedNumbers({}))).toBe(true);
   });
 });
 

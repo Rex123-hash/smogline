@@ -10,8 +10,8 @@ import {
 import { AppError } from "@/lib/errors";
 import type { ServerEnv } from "@/server/env";
 
-/** Every Gemini call is abandoned after 8 seconds; the caller then uses its rule-based fallback. */
-export const GEMINI_TIMEOUT_MS = 8_000;
+/** Every Gemini call is abandoned after 15 seconds; the caller then uses its rule-based fallback. */
+export const GEMINI_TIMEOUT_MS = 15_000;
 
 export interface GenerateRequest {
   model: string;
