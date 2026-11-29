@@ -57,7 +57,7 @@ const FIXTURE_PLACES: Place[] = [
 /** Place search, cached for 24 hours per normalised query. */
 export async function findPlaces(env: ServerEnv, query: string, fetcher?: typeof fetch): Promise<Place[]> {
   const key = query.trim().toLowerCase();
-  if (env.dataMode === "fixture") return FIXTURE_PLACES.filter((p) => p.name.toLowerCase().startsWith(key.slice(0, 2)));
+  if (env.dataMode === "fixture") return FIXTURE_PLACES.filter((p) => p.name.toLowerCase().startsWith(key));
   const { value } = await places.get(key, () => searchPlaces(query, fetcher));
   return value;
 }
