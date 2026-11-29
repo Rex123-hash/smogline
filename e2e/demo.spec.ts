@@ -53,6 +53,9 @@ test("Smogline demo walkthrough", async ({ page }) => {
 
   await page.getByRole("button", { name: "Make my plan" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("link", { name: "Tomorrow" }).click();
+  await expect(page.getByRole("link", { name: "Tomorrow" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 30_000 });
   await caption(
     page,
     "Gemini writes the plan for my family. Tested code picks the times and computes every number.",
@@ -92,7 +95,7 @@ test("Smogline demo walkthrough", async ({ page }) => {
   await page.getByRole("tab", { name: "Ask Smogline" }).click();
   const panel = page.getByRole("tabpanel", { name: "Ask Smogline" });
   await panel.getByLabel("Your question about the air or your plan").click();
-  await slowType(page, "Compare 5 pm and 3 pm for the kids to play outside today. Which is cleaner?");
+  await slowType(page, "Compare 5 pm and 3 pm for the kids to play outside tomorrow. Which is cleaner?");
   await panel.locator("form").evaluate((form: HTMLFormElement) => form.requestSubmit());
   await expect(panel.locator("article").first()).toBeVisible({ timeout: 45_000 });
   await caption(
