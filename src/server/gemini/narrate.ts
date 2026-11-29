@@ -1,6 +1,7 @@
 import "server-only";
 import type { Narrative, TextSource } from "@/lib/api/contracts";
-import type { EnginePlan } from "@/lib/engine/types";
+import type { EnginePlan, TimeWindow } from "@/lib/engine/types";
+import { rangeLabel } from "@/lib/format";
 import type { Profile } from "@/lib/profile/schema";
 import { fingerprint, TtlCache } from "@/server/cache";
 import type { ServerEnv } from "@/server/env";
@@ -16,15 +17,18 @@ const narratives = new TtlCache<Narrative>(NARRATIVE_TTL_MS, 100);
 
 /** The JSON Gemini receives: the engine's decisions and numbers, and a household summary without names. */
 export function planPromptInput(plan: EnginePlan, place: string, profile: Profile) {
+  const window = (w: TimeWindow | null) =>
+    w ? { time: rangeLabel(w.start, w.end), meanPm25: w.meanPm25, category: w.category } : null;
   return {
     place,
+    planFor: plan.day,
     date: plan.date,
     language: profile.language,
     indicativeAqiNow: plan.aqiNow,
     severeDay: plan.severe,
     stubbleSeason: plan.stubbleSeason,
-    cleanestWindow: plan.windows.cleanest,
-    worstWindow: plan.windows.worst,
+    cleanestWindow: window(plan.windows.cleanest),
+    worstWindow: window(plan.windows.worst),
     household: { ...profile.members, sensitive: profile.sensitive, commute: profile.commute.mode },
     recommendations: plan.recommendations.map((r) => ({
       id: r.id,

@@ -1,7 +1,7 @@
 import "server-only";
 import type { Content } from "@google/genai";
 import type { AskRequest, AskResponse } from "@/lib/api/contracts";
-import type { EngineContext } from "@/lib/engine/types";
+import type { EngineContext, TimeWindow } from "@/lib/engine/types";
 import { rangeLabel } from "@/lib/format";
 import type { ServerEnv } from "@/server/env";
 import { GEMINI_TIMEOUT_MS, withModels, type GeminiPort } from "@/server/gemini/client";
@@ -56,6 +56,8 @@ export function fallbackAnswer(ctx: EngineContext): string {
   return parts.length > 0 ? parts.join(" ") : "There isn't enough forecast left today; try the plan for tomorrow.";
 }
 
+const label = (w: TimeWindow | null) => (w ? { time: rangeLabel(w.start, w.end), meanPm25: w.meanPm25 } : null);
+
 function contextFor(request: AskRequest, ctx: EngineContext) {
   return {
     place: request.context.placeName,
@@ -63,8 +65,8 @@ function contextFor(request: AskRequest, ctx: EngineContext) {
     language: request.context.profile.language,
     household: request.context.profile.members,
     commute: request.context.profile.commute.mode,
-    cleanestWindow: ctx.windows.cleanest,
-    worstWindow: ctx.windows.worst,
+    cleanestWindow: label(ctx.windows.cleanest),
+    worstWindow: label(ctx.windows.worst),
     severeDay: ctx.severe,
   };
 }
