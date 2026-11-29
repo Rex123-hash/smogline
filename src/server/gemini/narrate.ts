@@ -1,4 +1,5 @@
 import "server-only";
+import { categoryOf } from "@/lib/air/naqi";
 import type { Narrative, TextSource } from "@/lib/api/contracts";
 import type { EnginePlan, TimeWindow } from "@/lib/engine/types";
 import { rangeLabel } from "@/lib/format";
@@ -25,6 +26,7 @@ export function planPromptInput(plan: EnginePlan, place: string, profile: Profil
     date: plan.date,
     language: profile.language,
     indicativeAqiNow: plan.aqiNow,
+    aqiNowCategory: plan.aqiNow === null ? null : categoryOf(plan.aqiNow),
     severeDay: plan.severe,
     stubbleSeason: plan.stubbleSeason,
     cleanestWindow: window(plan.windows.cleanest),
