@@ -2,6 +2,7 @@
 
 import { useId, useState, type KeyboardEvent } from "react";
 import type { Place } from "@/lib/air/types";
+import { GEO_OPTIONS, geoProblem, roundedPlace, type GeoProblem } from "@/lib/geo";
 import { useLanguage } from "@/features/i18n/LanguageProvider";
 import { usePlaceSearch } from "@/features/location/usePlaceSearch";
 import styles from "./LocationSearch.module.css";
@@ -20,7 +21,7 @@ export function LocationSearch({ place, onSelect }: Props) {
   const [query, setQuery] = useState(place ? placeText(place) : "");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const [geoStatus, setGeoStatus] = useState<"idle" | "busy" | "failed">("idle");
+  const [geoStatus, setGeoStatus] = useState<"idle" | "busy" | GeoProblem>("idle");
   const { places, status } = usePlaceSearch(query, open);
 
   const choose = (p: Place) => {
@@ -47,18 +48,18 @@ export function LocationSearch({ place, onSelect }: Props) {
   };
 
   const locate = () => {
+    if (!("geolocation" in navigator)) {
+      setGeoStatus("unsupported");
+      return;
+    }
     setGeoStatus("busy");
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         setGeoStatus("idle");
-        choose({
-          name: t("myLocation"),
-          lat: Math.round(coords.latitude * 100) / 100,
-          lon: Math.round(coords.longitude * 100) / 100,
-        });
+        choose(roundedPlace(t("myLocation"), coords.latitude, coords.longitude));
       },
-      () => setGeoStatus("failed"),
-      { timeout: 10_000, maximumAge: 600_000 },
+      (error) => setGeoStatus(geoProblem(error.code)),
+      GEO_OPTIONS,
     );
   };
 
@@ -109,7 +110,7 @@ export function LocationSearch({ place, onSelect }: Props) {
         {open && status === "done" && places.length === 0 ? t("noMatches") : null}
         {status === "error" ? t("searchFailed") : null}
         {geoStatus === "busy" ? t("locating") : null}
-        {geoStatus === "failed" ? t("locationFailed") : null}
+        {geoStatus !== "idle" && geoStatus !== "busy" ? t(`geo_${geoStatus}`) : null}
       </p>
       <button type="button" className={styles.locate} onClick={locate}>
         {t("useLocation")}

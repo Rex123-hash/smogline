@@ -29,7 +29,12 @@ export const en = {
   searchHint: "Type at least 2 letters, then pick from the list.",
   useLocation: "Use my location",
   locating: "Finding you…",
-  locationFailed: "We couldn't get your location. Search by name instead.",
+  geo_denied:
+    "Location is blocked for this site. Allow it from the icon at the left of the address bar, or type your town.",
+  geo_unavailable:
+    "Your device couldn't find its location. On Windows, turn on Location in Settings › Privacy & security › Location, or type your town.",
+  geo_timeout: "Finding your location took too long. Try again, or type your town.",
+  geo_unsupported: "This browser can't share your location. Type your town instead.",
   myLocation: "My location",
   noMatches: "No places match. Try a nearby town.",
   searchFailed: "Place search is not answering. Try again in a moment.",
