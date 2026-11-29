@@ -81,3 +81,34 @@ describe("buildPlan options", () => {
     expect(protects({ ...DEFAULT_PROFILE, members: { adults: 1, children: 0, elderly: 0 } })).toBe("1 adult");
   });
 });
+
+describe("Severe days and late evenings", () => {
+  const severe = forecastSchema.parse({
+    ...forecast,
+    hours: forecast.hours.map((h) => ({ ...h, pm25: 420, pm10: 600 })),
+    current: { ...forecast.current, pm25: 420, pm10: 600 },
+  });
+
+  it("turns on the Severe-day protocol and ranks it first", () => {
+    const plan = buildPlan({ forecast: severe, profile: neha, now: EARLY, day: "today" });
+    expect(plan.severe).toBe(true);
+    expect(plan.top[0]).toBe("health.severe_protocol");
+    expect(plan.sections.swaps).toContain("swap.incense_off");
+  });
+
+  it("flags a Severe day from the current reading alone", () => {
+    const milder = forecast.hours.map((h) => ({ ...h, pm25: (h.pm25 ?? 0) * 0.4, pm10: (h.pm10 ?? 0) * 0.4 }));
+    const nowSevere = forecastSchema.parse({
+      ...forecast,
+      hours: milder,
+      current: { ...forecast.current, pm25: 420, pm10: 600 },
+    });
+    expect(buildPlan({ forecast: nowSevere, profile: neha, now: EARLY, day: "today" }).severe).toBe(true);
+    expect(buildPlan({ forecast: nowSevere, profile: neha, now: EARLY, day: "tomorrow" }).severe).toBe(false);
+  });
+
+  it("has no clean window left late at night", () => {
+    const late = new Date("2026-11-28T16:30:00Z");
+    expect(buildPlan({ forecast, profile: neha, now: late, day: "today" }).windows.cleanest).toBeNull();
+  });
+});

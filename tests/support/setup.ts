@@ -1,2 +1,2 @@
-// Shared test setup: nothing global yet beyond the jsdom environment chosen per file.
-export {};
+// Adds DOM matchers such as toHaveFocus and toBeInTheDocument to every test.
+import "@testing-library/jest-dom/vitest";
