@@ -1,8 +1,9 @@
 import "server-only";
-import { categoryOf } from "@/lib/air/naqi";
+import { categoryOf, type AqiCategory } from "@/lib/air/naqi";
 import type { Narrative, TextSource } from "@/lib/api/contracts";
 import type { EnginePlan, TimeWindow } from "@/lib/engine/types";
 import { rangeLabel } from "@/lib/format";
+import { categoryKey, translator } from "@/lib/i18n";
 import type { Profile } from "@/lib/profile/schema";
 import { fingerprint, TtlCache } from "@/server/cache";
 import type { ServerEnv } from "@/server/env";
@@ -13,20 +14,24 @@ import { PLAN_SYSTEM, PROMPT_VERSION } from "@/server/gemini/prompts";
 import { geminiSchema, narrativeOutputSchema, type NarrativeOutput } from "@/server/gemini/schema";
 import { log } from "@/server/log";
 
+const english = translator("en");
+/** "Very Poor", not "very_poor": Gemini copies what it is given, so it gets the reader-facing words. */
+const categoryWord = (category: AqiCategory) => english(categoryKey(category));
+
 const NARRATIVE_TTL_MS = 30 * 60_000;
 const narratives = new TtlCache<Narrative>(NARRATIVE_TTL_MS, 100);
 
 /** The JSON Gemini receives: the engine's decisions and numbers, and a household summary without names. */
 export function planPromptInput(plan: EnginePlan, place: string, profile: Profile) {
   const window = (w: TimeWindow | null) =>
-    w ? { time: rangeLabel(w.start, w.end), meanPm25: w.meanPm25, category: w.category } : null;
+    w ? { time: rangeLabel(w.start, w.end), meanPm25: w.meanPm25, category: categoryWord(w.category) } : null;
   return {
     place,
     planFor: plan.day,
     date: plan.date,
     language: profile.language,
     indicativeAqiNow: plan.aqiNow,
-    aqiNowCategory: plan.aqiNow === null ? null : categoryOf(plan.aqiNow),
+    aqiNowCategory: plan.aqiNow === null ? null : categoryWord(categoryOf(plan.aqiNow)),
     severeDay: plan.severe,
     stubbleSeason: plan.stubbleSeason,
     cleanestWindow: window(plan.windows.cleanest),

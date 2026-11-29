@@ -181,3 +181,11 @@ describe("fallback narrative", () => {
     expect(empty.summary).toContain("not enough forecast hours");
   });
 });
+
+describe("plan prompt wording", () => {
+  it("gives Gemini reader-facing category words, never raw codes", () => {
+    const input = JSON.stringify(planPromptInput(plan, "Rohini", DEFAULT_PROFILE));
+    expect(input).not.toMatch(/very_poor|"severe"|"poor"/);
+    expect(input).toMatch(/"(Very Poor|Severe|Poor|Moderate|Satisfactory|Good)"/);
+  });
+});
