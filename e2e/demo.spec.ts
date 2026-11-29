@@ -3,6 +3,11 @@ import { expect, test, type Page } from "@playwright/test";
 
 /** Shows a caption bar at the bottom of the page (added through the test runner, not the app). */
 async function caption(page: Page, text: string, holdMs = 3_500) {
+  // DEMO_CAPTIONS=off keeps the timing but draws nothing, for a version with a spoken voiceover instead.
+  if (process.env.DEMO_CAPTIONS === "off") {
+    await page.waitForTimeout(holdMs);
+    return;
+  }
   await page.evaluate((t) => {
     let bar = document.getElementById("demo-caption");
     if (!bar) {
