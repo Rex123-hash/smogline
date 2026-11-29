@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import type { PlanResponse } from "@/lib/api/contracts";
 import { useLanguage } from "@/features/i18n/LanguageProvider";
 import styles from "./Plan.module.css";
@@ -13,7 +14,10 @@ export function SwapsTable({ data }: { data: PlanResponse }) {
   if (swaps.length === 0) return null;
   return (
     <section aria-labelledby="swaps-title" className={styles.section}>
-      <h2 id="swaps-title">{t("sectionSwaps")}</h2>
+      <h2 id="swaps-title" className={`smallcaps ${styles.sectionTitle}`}>
+        <Icon name="leaf" />
+        {t("sectionSwaps")}
+      </h2>
       <div className={styles.tableWrap}>
         <table className={styles.table}>
           <thead>
@@ -34,6 +38,12 @@ export function SwapsTable({ data }: { data: PlanResponse }) {
                     <span className="muted">{data.narrative.items[r.id]?.why ?? r.detail}</span>
                   </td>
                   <td>
+                    {r.impact.co2SavedKgPerWeek !== undefined ? (
+                      <p className={styles.impactFigure}>
+                        <span className="mono">−{r.impact.co2SavedKgPerWeek}</span>
+                        <span className={styles.impactUnit}>{t("perWeek")}</span>
+                      </p>
+                    ) : null}
                     {r.impact.note}
                     <details className={styles.details}>
                       <summary>{t("howCalculated")}</summary>

@@ -7,7 +7,9 @@ import { DEFAULT_PROFILE, type Profile } from "@/lib/profile/schema";
 import { useLanguage } from "@/features/i18n/LanguageProvider";
 import { AirPreview } from "@/features/location/AirPreview";
 import { LocationSearch } from "@/features/location/LocationSearch";
+import { Icon } from "@/components/ui/Icon";
 import { IntakeBox } from "@/features/profile/IntakeBox";
+import { StartAside } from "@/features/profile/StartAside";
 import { ProfileForm } from "@/features/profile/ProfileForm";
 import { loadPlace, loadProfile, savePlace, saveProfile } from "@/features/profile/storage";
 import { planHref } from "@/features/plan/planHref";
@@ -53,11 +55,23 @@ export function StartScreen() {
     <div className={styles.grid}>
       <div className={styles.main}>
         <section aria-labelledby="where-title" className={styles.block}>
-          <h2 id="where-title">{t("whereTitle")}</h2>
+          <h2 id="where-title" className={styles.heading}>
+            <span className={styles.step} aria-hidden="true">
+              1
+            </span>
+            <Icon name="pin" />
+            {t("whereTitle")}
+          </h2>
           <LocationSearch key={restored ? "restored" : "initial"} place={place} onSelect={choosePlace} />
         </section>
         <section aria-labelledby="who-title" className={styles.block}>
-          <h2 id="who-title">{t("whoTitle")}</h2>
+          <h2 id="who-title" className={styles.heading}>
+            <span className={styles.step} aria-hidden="true">
+              2
+            </span>
+            <Icon name="people" />
+            {t("whoTitle")}
+          </h2>
           <IntakeBox
             onProfile={(p) => {
               setProfile(p);
@@ -67,8 +81,9 @@ export function StartScreen() {
           <ProfileForm key={formKey} profile={profile} onChange={setProfile} onSubmit={makePlan} error={error} />
         </section>
       </div>
-      <aside className={styles.side} aria-label={t("aqiNow")}>
+      <aside className={styles.side} aria-label={t("getTitle")}>
         {place ? <AirPreview place={place} /> : null}
+        <StartAside />
       </aside>
     </div>
   );

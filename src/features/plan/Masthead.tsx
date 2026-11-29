@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import type { PlanResponse } from "@/lib/api/contracts";
-import { categoryOf } from "@/lib/air/naqi";
-import { categoryKey } from "@/lib/i18n";
 import { useLanguage } from "@/features/i18n/LanguageProvider";
+import { AtAGlance } from "@/features/plan/AtAGlance";
 import { planHref } from "@/features/plan/planHref";
 import styles from "./Plan.module.css";
 
@@ -18,7 +17,7 @@ function dateLabel(iso: string, language: string): string {
   }).format(new Date(`${iso}T00:00:00Z`));
 }
 
-/** Place, date, Gemini's headline and summary, the AQI now, and the Today/Tomorrow switch. */
+/** Place, date, Gemini's headline and summary, the at-a-glance figures, and the Today/Tomorrow switch. */
 export function Masthead({ data, community }: { data: PlanResponse; community: boolean }) {
   const { t, language } = useLanguage();
   const { plan, place, narrative, source } = data;
@@ -30,11 +29,7 @@ export function Masthead({ data, community }: { data: PlanResponse; community: b
       </p>
       <h1 className={styles.headline}>{narrative.headline}</h1>
       <p className={styles.summary}>{narrative.summary}</p>
-      {plan.aqiNow !== null ? (
-        <p className={styles.aqiNow}>
-          {t("aqiNow")}: <strong className="mono">{plan.aqiNow}</strong> · {t(categoryKey(categoryOf(plan.aqiNow)))}
-        </p>
-      ) : null}
+      <AtAGlance plan={plan} />
       {source === "fallback" ? <p className={styles.note}>{t("fallbackNote")}</p> : null}
       <nav aria-label={t("planFor")} className={`${styles.dayNav} no-print`}>
         {(["today", "tomorrow"] as const).map((d) => (

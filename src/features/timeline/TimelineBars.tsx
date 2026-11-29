@@ -17,12 +17,25 @@ const HEIGHT = 180;
 const PLOT = 140;
 const SCALE_TOP = 400;
 const WIDTH = COLUMN * 24;
+/** India's 24-hour PM2.5 standard (NAAQS), drawn as a dashed reference line. */
+const STANDARD_PM25 = 60;
 
 const barHeight = (pm25: number | null) => (pm25 === null ? 4 : Math.max(4, Math.min(PLOT, (pm25 / SCALE_TOP) * PLOT)));
 
 /** The drawn strip: one SVG of rects. Decorative for assistive tech; the buttons and table carry the data. */
-function TimelineBarsImpl({ hours, windows }: { hours: TimelineHour[]; windows: DayWindows }) {
+function TimelineBarsImpl({
+  hours,
+  windows,
+  nowLabel,
+}: {
+  hours: TimelineHour[];
+  windows: DayWindows;
+  nowLabel: string;
+}) {
   const { cleanest, worst } = windows;
+  const firstOpen = hours.findIndex((h) => !h.isPast);
+  const nowHour = firstOpen > 0 ? firstOpen : null;
+  const standardY = PLOT - barHeight(STANDARD_PM25);
   return (
     <svg
       className={styles.svg}
@@ -82,6 +95,24 @@ function TimelineBarsImpl({ hours, windows }: { hours: TimelineHour[]; windows: 
           </g>
         );
       })}
+      <line
+        x1="0"
+        x2={WIDTH}
+        y1={standardY}
+        y2={standardY}
+        stroke="var(--ink)"
+        strokeWidth="1"
+        strokeDasharray="4 4"
+        opacity="0.6"
+      />
+      {nowHour !== null ? (
+        <g>
+          <line x1={nowHour * COLUMN} x2={nowHour * COLUMN} y1={14} y2={PLOT} stroke="var(--accent)" strokeWidth="2" />
+          <text x={nowHour * COLUMN + 4} y={24} className={styles.now}>
+            {nowLabel}
+          </text>
+        </g>
+      ) : null}
       {cleanest ? (
         <path
           d={`M${cleanest.start * COLUMN + 2} 6 v-4 h${(cleanest.end - cleanest.start) * COLUMN - 4} v4`}

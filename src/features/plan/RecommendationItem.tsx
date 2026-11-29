@@ -27,14 +27,22 @@ export function RecommendationItem({ item, words }: Props) {
       <div>
         <h3 className={styles.itemTitle}>{words?.title ?? item.title}</h3>
         <p className="muted">{words?.why ?? item.detail}</p>
-        <p className={styles.impact}>
+        <div className={styles.impact}>
           {pct !== undefined ? (
-            <span className={styles.meter} aria-hidden="true">
-              <span style={{ width: `${pct}%` }} />
-            </span>
-          ) : null}
-          <span>{item.impact.note}</span> <span className={styles.estimate}>({t("estimate")})</span>
-        </p>
+            <p className={styles.impactFigure}>
+              <span className="mono">−{pct}%</span>
+              <span className={styles.impactUnit}>{t("lessDose")}</span>
+              <span className={styles.meter} aria-hidden="true">
+                <span style={{ width: `${pct}%` }} />
+              </span>
+              <span className={styles.estimate}>({t("estimate")})</span>
+            </p>
+          ) : (
+            <p className={styles.impactNote}>
+              {item.impact.note} <span className={styles.estimate}>({t("estimate")})</span>
+            </p>
+          )}
+        </div>
         <details className={styles.details}>
           <summary>{t("howCalculated")}</summary>
           <p>{item.impact.method}</p>

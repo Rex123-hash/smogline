@@ -6,6 +6,7 @@ import { hourLabel, rangeLabel } from "@/lib/format";
 import { categoryKey } from "@/lib/i18n";
 import { useLanguage } from "@/features/i18n/LanguageProvider";
 import { TimelineBars } from "@/features/timeline/TimelineBars";
+import { TimelineKey } from "@/features/timeline/TimelineKey";
 import { TimelineTable } from "@/features/timeline/TimelineTable";
 import styles from "./Timeline.module.css";
 
@@ -63,7 +64,7 @@ function TimelineImpl({ hours, windows }: Props) {
       </figcaption>
       <div className={styles.scroller}>
         <div className={styles.strip}>
-          <TimelineBars hours={hours} windows={windows} />
+          <TimelineBars hours={hours} windows={windows} nowLabel={t("nowMarker")} />
           <div role="group" aria-label={t("timelineTitle")} className={styles.keys} onKeyDown={onKeyDown}>
             {hours.map((h, i) => (
               <button
@@ -92,6 +93,7 @@ function TimelineImpl({ hours, windows }: Props) {
         {worst ? <li>{`${t("worst")}: ${rangeLabel(worst.start, worst.end)} · PM2.5 ${worst.meanPm25}`}</li> : null}
         <li>{`${t("inversion")}: 10 pm–9 am`}</li>
       </ul>
+      <TimelineKey t={t} />
       <TimelineTable hours={hours} caption={t("timelineTitle")} describeCategory={(h) => t(categoryKey(h.category))} />
     </figure>
   );

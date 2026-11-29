@@ -64,9 +64,11 @@ export function PlanView(params: PlanParams) {
           <PlanSections data={data} />
           <SwapsTable data={data} />
         </div>
-        <DayNumbers totals={data.plan.totals} />
+        <div className={styles.side}>
+          <DayNumbers totals={data.plan.totals} />
+          <PlanActions place={place} day={data.plan.day} onAsk={setAskTrigger} />
+        </div>
       </div>
-      <PlanActions place={place} day={data.plan.day} onAsk={setAskTrigger} />
       {askTrigger ? (
         <AskDrawer
           onClose={closeAsk}

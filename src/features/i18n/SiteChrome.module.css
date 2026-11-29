@@ -9,13 +9,26 @@
   border-bottom: 1px solid var(--ink);
 }
 
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-12);
+  color: var(--ink);
+  text-decoration: none;
+}
+
 .wordmark {
   font-family: var(--font-serif);
   font-size: var(--text-30);
   font-weight: 600;
-  color: var(--ink);
-  text-decoration: none;
   letter-spacing: -0.01em;
+}
+
+.tagline {
+  font-size: var(--text-14);
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
 }
 
 .nav {
@@ -38,4 +51,8 @@
   border-top: 1px solid var(--rule);
   font-size: var(--text-14);
   color: var(--ink-muted);
+}
+
+.footer p {
+  margin-bottom: var(--space-4);
 }
