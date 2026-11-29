@@ -321,3 +321,7 @@
     display: none;
   }
 }
+
+.panel:focus-visible {
+  outline-offset: 4px;
+}

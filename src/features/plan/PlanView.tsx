@@ -2,30 +2,59 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLanguage } from "@/features/i18n/LanguageProvider";
 import { DayNumbers } from "@/features/plan/DayNumbers";
 import { Masthead } from "@/features/plan/Masthead";
-import { PlanSections } from "@/features/plan/PlanSections";
+import { PlanSections, TopThree } from "@/features/plan/PlanSections";
 import { PlanSkeleton } from "@/features/plan/PlanSkeleton";
+import { PlanTabs, tabFromHash, type PlanTab } from "@/features/plan/PlanTabs";
 import { SwapsTable } from "@/features/plan/SwapsTable";
 import { usePlan, type PlanParams } from "@/features/plan/usePlan";
-import { PlanActions } from "@/features/share/PlanActions";
+import { ExportActions } from "@/features/share/ExportActions";
 import { Timeline } from "@/features/timeline/Timeline";
 import styles from "./Plan.module.css";
 
-// The Ask drawer is only downloaded when someone opens it.
-const AskDrawer = dynamic(() => import("@/features/ask/AskDrawer").then((m) => m.AskDrawer), { ssr: false });
+// The Ask panel is only downloaded the first time its tab is opened.
+const AskPanel = dynamic(() => import("@/features/ask/AskPanel").then((m) => m.AskPanel), { ssr: false });
 
-/** The plan screen: masthead, timeline, the day's steps, swaps, numbers and actions. */
+function Panel({ tab, active, children }: { tab: PlanTab; active: PlanTab; children: ReactNode }) {
+  return (
+    <div
+      role="tabpanel"
+      id={`panel-${tab}`}
+      aria-labelledby={`tab-${tab}`}
+      hidden={tab !== active}
+      tabIndex={0}
+      className={styles.panel}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** The plan screen: masthead, then a tab bar (Overview, Your day, Swaps, Ask) with Export report and share. */
 export function PlanView(params: PlanParams) {
   const { t, language } = useLanguage();
   const { state, retry } = usePlan(params, language);
-  const [askTrigger, setAskTrigger] = useState<HTMLButtonElement | null>(null);
-  const closeAsk = useCallback(() => {
-    askTrigger?.focus();
-    setAskTrigger(null);
-  }, [askTrigger]);
+  const [tab, setTab] = useState<PlanTab>("overview");
+  const [askOpened, setAskOpened] = useState(false);
+
+  useEffect(() => {
+    // The tab in the URL hash is restored after hydration, so server and first client render match.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTab(tabFromHash(window.location.hash));
+  }, []);
+
+  const choose = (next: PlanTab) => {
+    setTab(next);
+    if (next === "ask") setAskOpened(true);
+    window.history.replaceState(
+      null,
+      "",
+      next === "overview" ? window.location.pathname + window.location.search : `#${next}`,
+    );
+  };
 
   if (state.status === "loading") return <PlanSkeleton label={t("loading")} />;
   if (state.status === "error") {
@@ -39,42 +68,48 @@ export function PlanView(params: PlanParams) {
     );
   }
   const { data, profile, community } = state;
-  const place = { name: data.place.name, lat: data.place.lat, lon: data.place.lon };
+  const { plan } = data;
   return (
     <div>
       <p role="status" className="visually-hidden">
         {data.narrative.headline}
       </p>
       <Masthead data={data} community={community} />
-      {community ? (
-        <p className={styles.notice}>
-          {t("communityNote")} <Link href="/">{t("myPlan")}</Link>
-        </p>
-      ) : null}
-      {data.plan.severe ? (
-        <p className={styles.severe}>
-          {t("severeTitle")}: {data.narrative.items["health.severe_protocol"]?.why ?? ""}
-        </p>
-      ) : null}
-      {data.plan.stubbleSeason ? <p className="muted">{t("stubble")}</p> : null}
-      {data.plan.windows.cleanest === null ? <p className={styles.notice}>{t("noWindow")}</p> : null}
-      <Timeline hours={data.plan.hours} windows={data.plan.windows} />
-      <div className={styles.layout}>
-        <div className={styles.mainCol}>
-          <PlanSections data={data} />
-          <SwapsTable data={data} />
+      <PlanTabs active={tab} onChange={choose} actions={<ExportActions data={data} />} />
+      <Panel tab="overview" active={tab}>
+        {community ? (
+          <p className={styles.notice}>
+            {t("communityNote")} <Link href="/">{t("myPlan")}</Link>
+          </p>
+        ) : null}
+        {plan.severe ? (
+          <p className={styles.severe}>
+            {t("severeTitle")}: {data.narrative.items["health.severe_protocol"]?.why ?? ""}
+          </p>
+        ) : null}
+        {plan.windows.cleanest === null ? <p className={styles.notice}>{t("noWindow")}</p> : null}
+        <Timeline hours={plan.hours} windows={plan.windows} />
+        <div className={styles.layout}>
+          <div className={styles.mainCol}>
+            <TopThree data={data} />
+            {plan.stubbleSeason ? <p className="muted">{t("stubble")}</p> : null}
+          </div>
+          <DayNumbers totals={plan.totals} />
         </div>
-        <div className={styles.side}>
-          <DayNumbers totals={data.plan.totals} />
-          <PlanActions place={place} day={data.plan.day} onAsk={setAskTrigger} />
-        </div>
-      </div>
-      {askTrigger ? (
-        <AskDrawer
-          onClose={closeAsk}
-          context={{ lat: place.lat, lon: place.lon, placeName: place.name, day: data.plan.day, profile }}
-        />
-      ) : null}
+      </Panel>
+      <Panel tab="day" active={tab}>
+        <PlanSections data={data} />
+      </Panel>
+      <Panel tab="swaps" active={tab}>
+        <SwapsTable data={data} />
+      </Panel>
+      <Panel tab="ask" active={tab}>
+        {askOpened || tab === "ask" ? (
+          <AskPanel
+            context={{ lat: data.place.lat, lon: data.place.lon, placeName: data.place.name, day: plan.day, profile }}
+          />
+        ) : null}
+      </Panel>
     </div>
   );
 }

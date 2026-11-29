@@ -62,59 +62,61 @@ test("Smogline demo walkthrough", async ({ page }) => {
   await page.getByRole("heading", { name: "PM2.5 hour by hour" }).scrollIntoViewIfNeeded();
   await caption(
     page,
-    "The 24-hour timeline: cleanest window bracketed, worst hours hatched, winter inversion hours shaded.",
-    4_500,
+    "Overview: the 24-hour timeline with the cleanest window bracketed, the worst hatched, and the three steps that matter most.",
+    5_000,
   );
+  const group = page.getByRole("group", { name: "PM2.5 hour by hour" });
+  await group.locator('button[tabindex="0"]').focus();
+  for (let i = 0; i < 4; i += 1) {
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(400);
+  }
+  await caption(page, "Fully keyboard and screen-reader friendly: each hour announces its PM2.5 and category.", 3_500);
 
-  await page.getByRole("heading", { name: "Three things that matter most" }).scrollIntoViewIfNeeded();
-  await caption(page, "Health first for my father-in-law, then low-emission routines and indoor air hacks.");
-  const details = page.locator("details").nth(1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole("tab", { name: "Your day" }).click();
+  await caption(page, "Your day: health first for my father-in-law, then low-emission routines and indoor air hacks.");
+  const details = page.getByRole("tabpanel", { name: "Your day" }).locator("details").nth(1);
   await details.scrollIntoViewIfNeeded();
   await details.locator("summary").click();
   await caption(page, "Every step shows its impact, and exactly how it was calculated.", 4_000);
 
-  await page.getByRole("heading", { name: "Sustainable swaps" }).scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole("tab", { name: "Swaps" }).click();
   await caption(
     page,
     "Sustainable swaps with CO2 saved: the metro instead of driving saves about 19.6 kg a week.",
     4_500,
   );
 
-  await page.getByRole("button", { name: "Ask Smogline" }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Your question about the air or your plan").click();
+  await page.getByRole("tab", { name: "Ask Smogline" }).click();
+  const panel = page.getByRole("tabpanel", { name: "Ask Smogline" });
+  await panel.getByLabel("Your question about the air or your plan").click();
   await slowType(page, "Compare 5 pm and 3 pm for the kids to play outside today. Which is cleaner?");
-  await dialog.locator("form").evaluate((form: HTMLFormElement) => form.requestSubmit());
-  await expect(dialog.locator("article").first()).toBeVisible({ timeout: 45_000 });
+  await panel.locator("form").evaluate((form: HTMLFormElement) => form.requestSubmit());
+  await expect(panel.locator("article").first()).toBeVisible({ timeout: 45_000 });
   await caption(
     page,
     "Ask Smogline: Gemini calls the engine as a tool, so the answer uses computed numbers and shows what it checked.",
     6_000,
   );
-  await page.keyboard.press("Escape");
 
+  await page.getByRole("tab", { name: "Overview" }).click();
   await page.getByRole("button", { name: "पूरा ऐप हिंदी में देखें" }).click();
   await page.evaluate(() => window.scrollTo(0, 0));
   await caption(page, "Everything switches to Hindi for the elders at home, including Gemini's words.", 2_000);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(4_000);
   await page.getByRole("button", { name: "Switch the whole app to English" }).click();
+  await expect(page.getByRole("tab", { name: "Overview" })).toBeVisible({ timeout: 30_000 });
 
-  const group = page.getByRole("group", { name: "PM2.5 hour by hour" });
-  await group.scrollIntoViewIfNeeded();
-  await group.locator('button[tabindex="0"]').focus();
-  for (let i = 0; i < 4; i += 1) {
-    await page.keyboard.press("ArrowRight");
-    await page.waitForTimeout(450);
-  }
-  await caption(page, "Fully keyboard and screen-reader friendly: each hour announces its PM2.5 and category.", 4_000);
-
-  await page.getByRole("button", { name: "Copy community link" }).scrollIntoViewIfNeeded();
-  await page.getByRole("button", { name: "Copy community link" }).click();
+  await page.getByRole("button", { name: "Export report" }).click();
   await caption(
     page,
-    "An RWA volunteer can share a community plan (no household data in the link) or print it for the notice board.",
-    5_000,
+    "Export report downloads the whole plan as one printable page, for the fridge or the society notice board.",
+    4_500,
   );
+  await page.getByRole("button", { name: "Copy community link" }).click();
+  await caption(page, "The community link shares the place and day only, never the household's details.", 4_000);
   await caption(page, "Smogline: breathe on schedule. Validated inputs, rate limits, no API keys, 200+ tests.", 4_000);
 });

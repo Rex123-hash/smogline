@@ -22,12 +22,14 @@ test.describe("accessibility (axe, WCAG 2.2 AA)", () => {
     await expectNoViolations(page);
   });
 
-  test("plan page with the Ask drawer open", async ({ page }) => {
-    await makePlanForRohini(page);
-    await page.getByRole("button", { name: "Ask Smogline" }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await expectNoViolations(page);
-  });
+  for (const tab of ["Your day", "Swaps", "Ask Smogline"]) {
+    test(`plan page, ${tab} tab`, async ({ page }) => {
+      await makePlanForRohini(page);
+      await page.getByRole("tab", { name: tab }).click();
+      await expect(page.getByRole("tabpanel", { name: tab })).toBeVisible();
+      await expectNoViolations(page);
+    });
+  }
 
   test("how it works page", async ({ page }) => {
     await page.goto("/about");

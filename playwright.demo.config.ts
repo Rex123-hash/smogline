@@ -16,5 +16,6 @@ export default defineConfig({
     video: { mode: "on", size: { width: 1280, height: 720 } },
     launchOptions: { slowMo: 60 },
     permissions: ["clipboard-read", "clipboard-write"],
+    acceptDownloads: true,
   },
 });

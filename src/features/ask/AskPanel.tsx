@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { postJson } from "@/lib/api/client";
 import type { AskRequest, AskResponse } from "@/lib/api/contracts";
 import { useLanguage } from "@/features/i18n/LanguageProvider";
-import { useFocusTrap } from "@/features/ask/useFocusTrap";
-import styles from "./AskDrawer.module.css";
+import styles from "./AskPanel.module.css";
 
 const MAX_CHARS = 400;
 const SUGGESTIONS = {
@@ -22,17 +21,13 @@ interface Turn {
   answer: AskResponse;
 }
 
-/** "Ask Smogline": a side drawer (bottom sheet on phones) for follow-up questions, answered with the engine's tools. */
-export function AskDrawer({ context, onClose }: { context: AskRequest["context"]; onClose: () => void }) {
+/** "Ask Smogline" as its own tab: a question field, suggested questions, and answers that show what was checked. */
+export function AskPanel({ context }: { context: AskRequest["context"] }) {
   const { t, language } = useLanguage();
   const id = useId();
-  const panel = useRef<HTMLDivElement>(null);
-  const field = useRef<HTMLTextAreaElement>(null);
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [status, setStatus] = useState<"idle" | "busy" | "error">("idle");
-  useFocusTrap(panel, onClose);
-  useEffect(() => field.current?.focus(), []);
 
   const ask = async (text: string) => {
     const q = text.trim();
@@ -56,38 +51,8 @@ export function AskDrawer({ context, onClose }: { context: AskRequest["context"]
   const latest = turns[turns.length - 1];
   const suggestions = latest ? latest.answer.followUps : SUGGESTIONS[language];
   return (
-    <div className={styles.backdrop}>
-      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} className={styles.panel}>
-        <div className={styles.head}>
-          <h2 id={`${id}-title`}>{t("askTitle")}</h2>
-          <button type="button" className={styles.close} onClick={onClose}>
-            {t("askClose")}
-          </button>
-        </div>
-        <div className={styles.answers} aria-live="polite" aria-busy={status === "busy"}>
-          {turns.map((turn, i) => (
-            <article key={i} className={styles.turn}>
-              <p className={styles.q}>{turn.q}</p>
-              <p>{turn.answer.answer}</p>
-              {turn.answer.checked.length > 0 ? (
-                <p className={styles.checked}>{`${t("askChecked")}: ${turn.answer.checked.join(" · ")}`}</p>
-              ) : null}
-              {turn.answer.source === "fallback" ? <p className={styles.checked}>{t("askNoNumbers")}</p> : null}
-            </article>
-          ))}
-          {status === "busy" ? <p>{t("askWorking")}</p> : null}
-          {status === "error" ? <p role="alert">{t("askFailed")}</p> : null}
-        </div>
-        <p className="smallcaps">{t("askSuggest")}</p>
-        <ul className={styles.chips}>
-          {suggestions.map((s) => (
-            <li key={s}>
-              <button type="button" className={styles.chip} onClick={() => void ask(s)}>
-                {s}
-              </button>
-            </li>
-          ))}
-        </ul>
+    <div className={styles.grid}>
+      <div className={styles.main}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -97,9 +62,8 @@ export function AskDrawer({ context, onClose }: { context: AskRequest["context"]
         >
           <label htmlFor={`${id}-q`}>{t("askLabel")}</label>
           <textarea
-            ref={field}
             id={`${id}-q`}
-            rows={2}
+            rows={3}
             maxLength={MAX_CHARS}
             value={question}
             aria-describedby={`${id}-count`}
@@ -112,7 +76,36 @@ export function AskDrawer({ context, onClose }: { context: AskRequest["context"]
             </button>
           </div>
         </form>
+        <div className={styles.answers} aria-live="polite" aria-busy={status === "busy"}>
+          {status === "busy" ? <p className="muted">{t("askWorking")}</p> : null}
+          {status === "error" ? <p role="alert">{t("askFailed")}</p> : null}
+          {[...turns].reverse().map((turn, i) => (
+            <article key={turns.length - i} className={styles.turn}>
+              <h3 className={styles.q}>{turn.q}</h3>
+              <p>{turn.answer.answer}</p>
+              {turn.answer.checked.length > 0 ? (
+                <p className={styles.checked}>{`${t("askChecked")}: ${turn.answer.checked.join(" · ")}`}</p>
+              ) : null}
+              {turn.answer.source === "fallback" ? <p className={styles.checked}>{t("askNoNumbers")}</p> : null}
+            </article>
+          ))}
+        </div>
       </div>
+      <aside className={styles.side} aria-labelledby={`${id}-suggest`}>
+        <h3 id={`${id}-suggest`} className="smallcaps">
+          {t("askSuggest")}
+        </h3>
+        <ul className={styles.chips}>
+          {suggestions.map((s) => (
+            <li key={s}>
+              <button type="button" className={styles.chip} onClick={() => void ask(s)}>
+                {s}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className={styles.note}>{t("askIntro")}</p>
+      </aside>
     </div>
   );
 }

@@ -16,7 +16,7 @@ Live: **https://smogline-199683411709.asia-south1.run.app** · Challenge 6, Urba
 | Code quality                | Pure engine in `src/lib/engine/` (no I/O, `now` passed in, lint-enforced), Zod types as the single source of truth, `eslint.config.mjs` (strict type-checked, layer boundaries, size and complexity limits)                                                |
 | Security                    | No API key anywhere (Vertex AI with the Cloud Run service account), `src/proxy.ts` nonce CSP, `next.config.ts` headers, `src/server/http.ts` origin check, body limit, `src/server/rateLimit.ts`, `src/server/gemini/guard.ts`, [SECURITY.md](SECURITY.md) |
 | Efficiency                  | `src/server/cache.ts` (TTL + LRU + single-flight), one Gemini call per plan, debounced and abortable search, Ask drawer loaded on demand, no chart or UI library                                                                                           |
-| Testing                     | 180 unit, server and component tests (99% lines, 91% branches, gates in `vitest.config.mts`), 32 Playwright end-to-end and axe runs, CI in `.github/workflows/ci.yml`                                                                                      |
+| Testing                     | 185 unit, server and component tests (99% lines, 91% branches, gates in `vitest.config.mts`), 40 Playwright end-to-end and axe runs, CI in `.github/workflows/ci.yml`                                                                                      |
 | Accessibility               | WCAG 2.2 AA: axe on every page with zero violations, keyboard timeline with a table alternative, focus-trapped drawer, full Hindi UI, [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)                                                                       |
 
 ## Chosen vertical
@@ -127,9 +127,9 @@ Inhaled dose (µg) = PM2.5 (µg/m³) × breathing rate (m³/h) × hours. Each re
 ### Testing
 
 ```
-npm test                 # 180 unit, server and component tests
+npm test                 # 185 unit, server and component tests
 npm run test:coverage    # with coverage gates (lines 90, branches 85, functions 90)
-npm run test:e2e         # 32 Playwright runs (desktop + Pixel 7) incl. axe scans
+npm run test:e2e         # 40 Playwright runs (desktop + Pixel 7) incl. axe scans
 ```
 
 | Coverage (src/lib, src/server) | Statements | Branches | Functions | Lines |

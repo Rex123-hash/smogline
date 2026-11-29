@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AskDrawer } from "@/features/ask/AskDrawer";
+import { AskPanel } from "@/features/ask/AskPanel";
 import { LanguageProvider } from "@/features/i18n/LanguageProvider";
 import { LanguageToggle } from "@/features/i18n/LanguageToggle";
+import { PlanTabs, tabFromHash, type PlanTab } from "@/features/plan/PlanTabs";
 import { ProfileForm } from "@/features/profile/ProfileForm";
 import { Timeline } from "@/features/timeline/Timeline";
 import { findWindows } from "@/lib/engine/windows";
@@ -47,24 +48,48 @@ describe("Timeline", () => {
   });
 });
 
-describe("AskDrawer", () => {
-  const context = { lat: 28.74, lon: 77.07, placeName: "Rohini", day: "today" as const, profile: DEFAULT_PROFILE };
+function TabsHarness({ onChange }: { onChange: (tab: PlanTab) => void }) {
+  const [active, setActive] = useState<PlanTab>("overview");
+  return (
+    <PlanTabs
+      active={active}
+      onChange={(tab) => {
+        setActive(tab);
+        onChange(tab);
+      }}
+      actions={null}
+    />
+  );
+}
 
-  it("focuses the question, traps Tab inside, and closes on Escape", async () => {
-    const onClose = vi.fn();
-    wrap(<AskDrawer context={context} onClose={onClose} />);
-    const field = screen.getByLabelText("Your question about the air or your plan");
-    await waitFor(() => expect(field).toHaveFocus());
-    expect(screen.getByRole("dialog")).toHaveAttribute("aria-modal", "true");
-    const send = screen.getByRole("button", { name: "Ask" });
-    act(() => send.focus());
-    await userEvent.tab();
-    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
-    await userEvent.tab({ shift: true });
-    expect(send).toHaveFocus();
-    await userEvent.keyboard("{Escape}");
-    expect(onClose).toHaveBeenCalledTimes(1);
+describe("PlanTabs", () => {
+  it("is a keyboard tab list: arrows move between tabs and select them", async () => {
+    const onChange = vi.fn();
+    wrap(<TabsHarness onChange={onChange} />);
+    const overview = screen.getByRole("tab", { name: "Overview" });
+    expect(overview).toHaveAttribute("aria-selected", "true");
+    expect(overview).toHaveAttribute("aria-controls", "panel-overview");
+    expect(screen.getByRole("tab", { name: "Your day" })).toHaveAttribute("tabindex", "-1");
+    act(() => overview.focus());
+    await userEvent.keyboard("{ArrowRight}");
+    expect(onChange).toHaveBeenLastCalledWith("day");
+    await userEvent.keyboard("{End}");
+    expect(onChange).toHaveBeenLastCalledWith("ask");
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(onChange).toHaveBeenLastCalledWith("swaps");
+    await userEvent.click(screen.getByRole("tab", { name: "Ask Smogline" }));
+    expect(onChange).toHaveBeenLastCalledWith("ask");
   });
+
+  it("reads the tab from the URL hash, defaulting to Overview", () => {
+    expect(tabFromHash("#swaps")).toBe("swaps");
+    expect(tabFromHash("#nope")).toBe("overview");
+    expect(tabFromHash("")).toBe("overview");
+  });
+});
+
+describe("AskPanel", () => {
+  const context = { lat: 28.74, lon: 77.07, placeName: "Rohini", day: "today" as const, profile: DEFAULT_PROFILE };
 
   it("shows the answer and what was checked in a live region", async () => {
     const answer = {
@@ -74,18 +99,19 @@ describe("AskDrawer", () => {
       source: "gemini",
     };
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(answer), { status: 200 })));
-    wrap(<AskDrawer context={context} onClose={vi.fn()} />);
+    wrap(<AskPanel context={context} />);
     await userEvent.type(screen.getByLabelText("Your question about the air or your plan"), "When to walk?");
     expect(screen.getByText("13/400")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Ask" }));
     expect(await screen.findByText("Go at 2 pm.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "When to walk?" })).toBeInTheDocument();
     expect(screen.getByText("Checked: Compared 7 am with 2 pm")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next?" })).toBeInTheDocument();
   });
 
   it("says so politely when the AI helper is busy", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 503 })));
-    wrap(<AskDrawer context={context} onClose={vi.fn()} />);
+    wrap(<AskPanel context={context} />);
     await userEvent.click(screen.getByRole("button", { name: "Is a mask needed for the school walk?" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("The AI helper is busy");
   });
