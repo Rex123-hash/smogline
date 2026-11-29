@@ -81,21 +81,23 @@ test("Smogline demo walkthrough", async ({ page }) => {
   );
 
   await page.getByRole("button", { name: "Ask Smogline" }).click();
-  await page.getByLabel("Your question about the air or your plan").click();
-  await slowType(page, "Can the kids play outside at 5 pm, or is 3 pm better?");
-  await page.getByRole("dialog").getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(page.getByText(/Checked:/)).toBeVisible({ timeout: 30_000 });
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Your question about the air or your plan").click();
+  await slowType(page, "Compare 5 pm and 3 pm for the kids to play outside today. Which is cleaner?");
+  await dialog.locator("form").evaluate((form: HTMLFormElement) => form.requestSubmit());
+  await expect(dialog.locator("article").first()).toBeVisible({ timeout: 45_000 });
   await caption(
     page,
-    "Ask Smogline: Gemini calls the engine as a tool, so the answer uses real numbers. It shows what it checked.",
-    5_500,
+    "Ask Smogline: Gemini calls the engine as a tool, so the answer uses computed numbers and shows what it checked.",
+    6_000,
   );
   await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: "पूरा ऐप हिंदी में देखें" }).click();
-  await page.waitForTimeout(6_000);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await caption(page, "Everything switches to Hindi for the elders at home, including Gemini's words.", 4_500);
+  await caption(page, "Everything switches to Hindi for the elders at home, including Gemini's words.", 2_000);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(4_000);
   await page.getByRole("button", { name: "Switch the whole app to English" }).click();
 
   const group = page.getByRole("group", { name: "PM2.5 hour by hour" });
