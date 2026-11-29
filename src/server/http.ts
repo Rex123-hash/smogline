@@ -49,10 +49,14 @@ export async function readJson(request: Request, limit: number = BODY_LIMIT_BYTE
   }
 }
 
-/** Caller address: the first hop of `x-forwarded-for` set by Cloud Run's front end. */
+/**
+ * Caller address for rate limiting. Cloud Run's front end appends the real client address as the
+ * LAST entry of `x-forwarded-for`; anything before it was sent by the client and can be forged,
+ * so only the last entry is trusted.
+ */
 export function callerOf(request: Request): string {
-  const first = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return first !== undefined && first.length > 0 ? first : "unknown";
+  const last = request.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
+  return last !== undefined && last.length > 0 ? last : "unknown";
 }
 
 /** 405 for any method a route does not serve. */
