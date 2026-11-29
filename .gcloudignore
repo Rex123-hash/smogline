@@ -1,0 +1,11 @@
+# Files not uploaded by `gcloud run deploy --source`. Docker's own filtering lives in .dockerignore.
+.gcloudignore
+.git
+.github
+#!include:.gitignore
+coverage
+playwright-report
+test-results
+e2e
+tests
+docs

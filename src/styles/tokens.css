@@ -1,0 +1,45 @@
+/* Smogline design tokens: "the weather page of a good newspaper". Every colour pair used for text meets WCAG AA. */
+:root {
+  --paper: #faf7f2;
+  --surface: #ffffff;
+  --ink: #1d1b18; /* 16:1 on paper */
+  --ink-muted: #5e5a52; /* 6.5:1 on paper */
+  --rule: #e2dcd0;
+  --rule-strong: #b9b1a2;
+  --accent: #1f4e79; /* links, primary button, focus ring */
+  --accent-ink: #ffffff;
+  --accent-soft: #e7eef5;
+
+  /* CPCB categories. Always shown with a text label or letter, never colour alone. */
+  --aqi-good: #3f7d4e;
+  --aqi-satisfactory: #7a8f2e;
+  --aqi-moderate: #b08a1e;
+  --aqi-poor: #c0622b;
+  --aqi-very-poor: #a8323a;
+  --aqi-severe: #6b2340;
+  --aqi-unknown: #c9c2b5;
+
+  --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-sans: var(--font-plex-sans), var(--font-plex-deva), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --text-14: 0.875rem;
+  --text-16: 1rem;
+  --text-18: 1.125rem;
+  --text-22: 1.375rem;
+  --text-30: 1.875rem;
+  --text-44: 2.75rem;
+
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-48: 3rem;
+  --space-72: 4.5rem;
+
+  --radius: 6px;
+  --max-width: 1120px;
+  --target: 44px;
+}
